@@ -8482,6 +8482,11 @@ generation_outputs gpttype_generate(const generation_inputs inputs)
     concat_output_reader_copy_res = concat_output;
     concat_output_mtx.unlock();
     output.text = concat_output_reader_copy_res.c_str();
+    // Count the sampled stop token above, but never save it as decoded KV.
+    if (early_abort && (last_stop_reason == stop_reason::EOS_TOKEN_HIT || last_stop_reason == stop_reason::CUSTOM_STOPPER))
+    {
+        current_context_tokens.pop_back();
+    }
     generation_finished = true;
 
     if(early_abort && last_stop_reason != stop_reason::EOS_TOKEN_HIT && last_stop_reason != stop_reason::CUSTOM_STOPPER)
